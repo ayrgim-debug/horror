@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Theft Auto VI — Leonida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --black:#0A0A0A;
+    --asphalt:#1A1A1A;
+    --pearl:#F5F2EC;
+    --pink:#E91E8C;
+    --teal:#00C9B7;
+    --gold:#C9A96E;
+    --coral:#D9776B;
+    --graphite:#2D2D2D;
+    --pearl-text:#F0EDE8;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --ease-soft:cubic-bezier(.4,0,.2,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:var(--black);
+    font-family:'Inter',Helvetica,Arial,sans-serif;
+    color:var(--pearl-text);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--pink);color:#fff}
+
+  /* ============ DECK / SLIDES ============ */
+  .deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transform:scale(1.025);
+    transition:opacity 1.2s var(--ease-soft),transform 1.8s var(--ease),visibility 0s linear 1.2s;
+    --muted:rgba(240,237,232,.5);
+    --faint:rgba(240,237,232,.28);
+  }
+  .slide.active{
+    opacity:1;visibility:visible;transform:scale(1);
+    transition:opacity 1.2s var(--ease-soft),transform 1.8s var(--ease),visibility 0s;
+  }
+  .slide.light{--muted:rgba(45,45,45,.55);--faint:rgba(45,45,45,.3)}
+
+  /* ============ REVEAL SYSTEM (staggered blur-fade) ============ */
+  [data-reveal]{
+    opacity:0;transform:translateY(26px);filter:blur(10px);
+    transition:opacity 1.1s var(--ease) var(--d,0s),
+               transform 1.1s var(--ease) var(--d,0s),
+               filter 1.1s var(--ease) var(--d,0s);
+  }
+  .slide.active [data-reveal]{opacity:1;transform:none;filter:blur(0)}
+
+  /* thin line draw */
+  .line{height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left center;
+    transition:transform 1.5s var(--ease) var(--d,0s)}
+  .line.center{transform-origin:center center}
+  .slide.active .line{transform:scaleX(1)}
+
+  /* ============ KEN BURNS + PARALLAX ============ */
+  .parallax{position:absolute;inset:-4%;transition:transform .9s var(--ease)}
+  .kb{width:100%;height:100%;object-fit:cover;animation:kb 28s ease-in-out infinite alternate;will-change:transform}
+  @keyframes kb{
+    from{transform:scale(1) translate(0,0)}
+    to{transform:scale(1.13) translate(-1.6%,-1.6%)}
+  }
+
+  /* ============ FILM GRAIN + VIGNETTE ============ */
+  .grain{
+    position:fixed;inset:-60%;width:220%;height:220%;pointer-events:none;z-index:60;opacity:.055;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 7s steps(8) infinite;
+  }
+  @keyframes grain{
+    0%,100%{transform:translate(0,0)}12%{transform:translate(-3%,-2%)}25%{transform:translate(2%,3%)}
+    37%{transform:translate(-2%,2%)}50%{transform:translate(3%,-3%)}62%{transform:translate(-3%,1%)}
+    75%{transform:translate(2%,-2%)}87%{transform:translate(-1%,3%)}
+  }
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:55;
+    background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.5) 100%)}
+
+  /* ============ FOLIO / LABELS ============ */
+  .folio{
+    position:absolute;top:38px;left:60px;z-index:5;
+    font-size:10px;font-weight:400;letter-spacing:.45em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:14px;
+  }
+  .folio::before{content:"";width:26px;height:1px;background:var(--gold)}
+  .folio-num{position:absolute;top:38px;right:60px;z-index:5;font-size:10px;letter-spacing:.45em;color:var(--muted)}
+
+  /* ============ 01 · TITLE ============ */
+  .slide-title{background:var(--black);flex-direction:column;text-align:center}
+  .brand{position:absolute;top:38px;left:50%;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.55em;text-transform:uppercase;color:var(--faint)}
+  .title-main{
+    font-family:'Bodoni Moda',Didot,serif;font-weight:500;
+    font-size:clamp(42px,8.2vw,138px);line-height:1.04;letter-spacing:.34em;
+    color:var(--pearl);text-indent:.34em;
+    transition:letter-spacing 2.4s var(--ease) .3s;
+  }
+  .slide.active .title-main{letter-spacing:.12em}
+  .title-main .vi{color:var(--gold)}
+  .title-line{width:min(440px,42vw);margin:40px auto 30px;background:var(--pink);
+    animation:neonpulse 4s ease-in-out infinite}
+  @keyframes neonpulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .title-sub{font-size:12px;font-weight:300;letter-spacing:.6em;text-transform:uppercase;color:var(--muted);text-indent:.6em}
+  .title-date{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.5em;color:var(--faint)}
+
+  /* ============ 02 · MANIFESTO ============ */
+  .slide-manifesto{background:var(--black);flex-direction:column}
+  .manifesto-text{
+    font-family:'Bodoni Moda',Didot,serif;font-style:italic;font-weight:500;
+    font-size:clamp(34px,5.4vw,88px);line-height:1.28;text-align:center;
+    color:var(--gold);max-width:72%;
+  }
+  .manifesto-text .dot{color:var(--pink);font-style:normal}
+  .manifesto-line{width:min(200px,24vw);margin-top:44px}
+
+  /* ============ 03 · WORLD ============ */
+  .slide-world{background:#000}
+  .slide-world .bg{position:absolute;inset:0;overflow:hidden}
+  .slide-world .shade{position:absolute;inset:0;
+    background:linear-gradient(to top,rgba(10,10,10,.88) 0%,rgba(10,10,10,.18) 42%,rgba(10,10,10,.38) 100%)}
+  .world-cap{position:absolute;left:60px;bottom:64px;z-index:5}
+  .world-name{font-family:'Bodoni Moda',serif;font-size:clamp(26px,3vw,44px);letter-spacing:.14em;color:var(--pearl)}
+  .world-regions{margin-top:14px;font-size:10px;font-weight:300;letter-spacing:.34em;text-transform:uppercase;color:var(--muted)}
+  .world-regions b{font-weight:400;color:var(--gold)}
+
+  /* ============ 04 · CHARACTERS ============ */
+  .slide-chars{background:var(--asphalt)}
+  .chars{display:flex;gap:5vw;align-items:stretch}
+  .char{width:min(29vw,400px)}
+  .char .frame{overflow:hidden;aspect-ratio:3/4;background:#000}
+  .char img{width:100%;height:100%;object-fit:cover;display:block;
+    filter:grayscale(45%) contrast(1.06) brightness(.94);
+    transform:scale(1.06);transition:filter 1.1s var(--ease),transform 1.6s var(--ease)}
+  .char:hover img{filter:grayscale(0%) contrast(1.03) brightness(1);transform:scale(1.01)}
+  .char .cap{margin-top:22px}
+  .char .cap-line{width:44px;height:1px;background:var(--gold);margin-bottom:14px;
+    transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) var(--d,0s)}
+  .slide.active .char .cap-line{transform:scaleX(1)}
+  .char .name{font-family:'Bodoni Moda',serif;font-size:clamp(20px,2vw,30px);letter-spacing:.1em;color:var(--pearl)}
+  .char .desc{margin-top:8px;font-size:10px;font-weight:300;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);line-height:1.9}
+  .chars-divider{width:1px;background:rgba(201,169,110,.22);align-self:stretch;margin:0 1vw}
+
+  /* ============ 05 · STORY (light) ============ */
+  .slide-story{background:var(--pearl);color:var(--graphite);justify-content:flex-start}
+  .story-inner{padding:0 10vw;text-align:left;width:100%}
+  .story-text{
+    font-family:'Bodoni Moda',serif;font-weight:500;
+    font-size:clamp(44px,7.2vw,124px);line-height:1.08;color:var(--graphite);max-width:88%;
+  }
+  .story-text em{font-style:italic}
+  .story-text .dot{color:var(--pink)}
+  .story-line{width:min(320px,30vw);margin-top:48px}
+
+  /* ============ 06 · WORLD DETAILS ============ */
+  .slide-details{background:var(--black);flex-direction:column}
+  .details{display:flex;gap:3vw}
+  .detail{width:min(25vw,360px)}
+  .detail .frame{overflow:hidden;aspect-ratio:4/5;background:#000}
+  .detail img{width:100%;height:100%;object-fit:cover;display:block;
+    transform:scale(1.08);transition:transform 1.8s var(--ease),filter 1.1s var(--ease);
+    filter:saturate(.85) contrast(1.05)}
+  .detail:hover img{transform:scale(1.02);filter:saturate(1.05) contrast(1.02)}
+  .detail .cap{margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;
+    font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  .detail .cap .idx{color:var(--gold);letter-spacing:.2em}
+
+  /* ============ 07 · TECH & MUSIC (light) ============ */
+  .slide-tech{background:var(--pearl);color:var(--graphite);flex-direction:column;text-align:center}
+  .big-num{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(120px,19vw,300px);line-height:.92;color:var(--graphite)}
+  .big-num .suffix{font-size:.32em;color:var(--gold);letter-spacing:.05em}
+  .big-cap{margin-top:26px;font-size:11px;font-weight:300;letter-spacing:.42em;text-transform:uppercase;color:var(--muted)}
+  .tech-line{width:min(240px,26vw);margin:34px auto 26px}
+  .tech-meta{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--faint)}
+
+  /* ============ 08 · REGIONS ============ */
+  .slide-regions{background:var(--asphalt);flex-direction:column}
+  .regions{display:flex;width:88vw}
+  .region{flex:1;padding:0 26px;border-left:1px solid rgba(201,169,110,.22)}
+  .region:first-child{border-left:none;padding-left:0}
+  .region .r-idx{font-size:9px;letter-spacing:.3em;color:var(--gold);margin-bottom:16px}
+  .region .r-name{font-family:'Bodoni Moda',serif;font-size:clamp(17px,1.9vw,28px);letter-spacing:.05em;color:var(--pearl);margin-bottom:14px;line-height:1.15}
+  .region .r-desc{font-size:11.5px;font-weight:300;line-height:1.75;color:var(--muted)}
+  .region .r-line{width:30px;height:1px;background:var(--pink);margin-top:18px;
+    transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) var(--d,0s)}
+  .slide.active .region .r-line{transform:scaleX(1)}
+
+  /* ============ 09 · CRITICAL (light) ============ */
+  .slide-critical{background:var(--pearl);color:var(--graphite);flex-direction:column;text-align:center}
+  .crit-cap{margin-top:30px;font-size:11px;font-weight:300;letter-spacing:.42em;text-transform:uppercase;color:var(--muted)}
+  .crit-line{width:min(240px,26vw);margin:34px auto 0}
+
+  /* ============ 10 · FINALE ============ */
+  .slide-finale{background:var(--black);flex-direction:column;text-align:center}
+  .finale-text{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(40px,6vw,100px);color:var(--pearl);line-height:1.12}
+  .finale-text em{font-style:italic;color:var(--gold)}
+  .finale-line{width:min(200px,24vw);margin:40px auto 30px}
+  .finale-meta{font-size:10px;font-weight:300;letter-spacing:.45em;text-transform:uppercase;color:var(--muted)}
+  .finale-sub{margin-top:16px;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--faint)}
+
+  /* ============ HUD ============ */
+  .hud{position:fixed;left:0;right:0;bottom:0;z-index:70;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:20px 36px;font-size:9px;letter-spacing:.35em;text-transform:uppercase;
+    color:rgba(240,237,232,.55);transition:color .8s}
+  .hud.dark{color:rgba(45,45,45,.6)}
+  .hud-left{display:flex;gap:28px;align-items:center}
+  .hud button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inherit;
+    text-transform:uppercase;cursor:pointer;padding:6px 0;opacity:.65;transition:opacity .3s}
+  .hud button:hover{opacity:1}
+  .hud button.on{opacity:1;color:var(--gold)}
+  .hud.dark button.on{color:#a8843f}
+  .hud-count{font-variant-numeric:tabular-nums}
+
+  .progress{position:fixed;left:0;bottom:0;width:100%;height:2px;background:rgba(201,169,110,.14);z-index:80}
+  .progress-fill{height:100%;width:0;background:var(--gold);transition:width .9s var(--ease)}
+
+  .hint{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:70;
+    font-size:9px;letter-spacing:.45em;text-transform:uppercase;color:rgba(240,237,232,.45);
+    transition:opacity 1.2s;pointer-events:none;white-space:nowrap}
+  .hint.hide{opacity:0}
+
+  .nav-zone{position:fixed;top:0;bottom:0;width:11%;z-index:40;cursor:pointer}
+  .nav-zone.left{left:0}.nav-zone.right{right:0}
+
+  @media (max-width:820px){
+    .folio{left:28px;top:26px}.folio-num{right:28px;top:26px}
+    .chars{flex-direction:column;gap:28px;align-items:center}
+    .char{width:min(72vw,340px)}
+    .chars-divider{display:none}
+    .details{flex-direction:column;gap:24px;align-items:center}
+    .detail{width:min(70vw,320px)}
+    .regions{flex-direction:column;gap:22px;width:80vw}
+    .region{border-left:none;padding:0}
+    .world-cap{left:28px;bottom:52px}
+    .hud{padding:16px 22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .kb,.grain,.title-line{animation:none}
+    *{transition-duration:.01s !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- 01 · TITLE -->
+  <section class="slide slide-title active">
+    <div class="brand" data-reveal style="--d:.2s">Rockstar Games</div>
+    <h1 class="title-main" data-reveal style="--d:.45s">GRAND THEFT AUTO <span class="vi">VI</span></h1>
+    <div class="line center title-line" data-reveal style="--d:.9s"></div>
+    <p class="title-sub" data-reveal style="--d:1.05s">Leonida / Vice City</p>
+    <p class="title-date" data-reveal style="--d:1.3s">26 · 05 · 2026</p>
+  </section>
+
+  <!-- 02 · MANIFESTO -->
+  <section class="slide slide-manifesto">
+    <div class="folio" data-reveal style="--d:.2s">Manifesto</div>
+    <div class="folio-num" data-reveal style="--d:.2s">02 / 10</div>
+    <p class="manifesto-text" data-reveal style="--d:.5s">“The darkest side of the sunniest place in America<span class="dot">.</span>”</p>
+    <div class="line center manifesto-line" data-reveal style="--d:1s"></div>
+  </section>
+
+  <!-- 03 · WORLD OF LEONIDA -->
+  <section class="slide slide-world">
+    <div class="bg">
+      <div class="parallax"><img class="kb" src="assets/leonida.jpg" alt="Leonida coastline at dusk"></div>
+      <div class="shade"></div>
+    </div>
+    <div class="folio" data-reveal style="--d:.3s">The World</div>
+    <div class="folio-num" data-reveal style="--d:.3s">03 / 10</div>
+    <div class="world-cap">
+      <div class="world-name" data-reveal style="--d:.6s">LEONIDA</div>
+      <div class="world-regions" data-reveal style="--d:.85s">
+        <b>Vice City</b> · Leonida Keys · Grassrivers · Port Gellhorn · Ambrosia · Mount Kalaga
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · CHARACTERS -->
+  <section class="slide slide-chars">
+    <div class="folio" data-reveal style="--d:.2s">The Characters</div>
+    <div class="folio-num" data-reveal style="--d:.2s">04 / 10</div>
+    <div class="chars">
+      <figure class="char" data-reveal style="--d:.45s">
+        <div class="frame"><img src="assets/jason.jpg" alt="Jason Duval"></div>
+        <figcaption class="cap">
+          <div class="cap-line" style="--d:.9s"></div>
+          <div class="name">Jason Duval</div>
+          <div class="desc">Former military · pulled into the trade</div>
+        </figcaption>
+      </figure>
+      <div class="chars-divider" data-reveal style="--d:.7s"></div>
+      <figure class="char" data-reveal style="--d:.65s">
+        <div class="frame"><img src="assets/lucia.jpg" alt="Lucia Caminos"></div>
+        <figcaption class="cap">
+          <div class="cap-line" style="--d:1.1s"></div>
+          <div class="name">Lucia Caminos</div>
+          <div class="desc">First playable heroine since GTA III</div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 05 · STORY -->
+  <section class="slide slide-story light">
+    <div class="folio" data-reveal style="--d:.2s">The Story</div>
+    <div class="folio-num" data-reveal style="--d:.2s">05 / 10</div>
+    <div class="story-inner">
+      <p class="story-text" data-reveal style="--d:.5s">An easy score<br>goes <em>wrong</em><span class="dot">.</span></p>
+      <div class="line story-line" data-reveal style="--d:1.05s"></div>
+    </div>
+  </section>
+
+  <!-- 06 · WORLD DETAILS -->
+  <section class="slide slide-details">
+    <div class="folio" data-reveal style="--d:.2s">World Details</div>
+    <div class="folio-num" data-reveal style="--d:.2s">06 / 10</div>
+    <div class="details">
+      <figure class="detail" data-reveal style="--d:.45s">
+        <div class="frame"><img src="assets/neon.jpg" alt="Neon sign in the rain"></div>
+        <figcaption class="cap"><span>Neon District</span><span class="idx">01</span></figcaption>
+      </figure>
+      <figure class="detail" data-reveal style="--d:.65s">
+        <div class="frame"><img src="assets/iguana.jpg" alt="Iguana at night"></div>
+        <figcaption class="cap"><span>Wildlife</span><span class="idx">02</span></figcaption>
+      </figure>
+      <figure class="detail" data-reveal style="--d:.85s">
+        <div class="frame"><img src="assets/asphalt.jpg" alt="Wet asphalt after the storm"></div>
+        <figcaption class="cap"><span>After the Storm</span><span class="idx">03</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 07 · TECH & MUSIC -->
+  <section class="slide slide-tech light">
+    <div class="folio" data-reveal style="--d:.2s">Sound &amp; Technology</div>
+    <div class="folio-num" data-reveal style="--d:.2s">07 / 10</div>
+    <div class="big-num" data-reveal style="--d:.45s"><span data-count="34">0</span></div>
+    <p class="big-cap" data-reveal style="--d:.8s">Original tracks on the official soundtrack album</p>
+    <div class="line center tech-line" data-reveal style="--d:1.05s"></div>
+    <p class="tech-meta" data-reveal style="--d:1.2s">RAGE Engine · PS5 · Xbox Series X|S</p>
+  </section>
+
+  <!-- 08 · REGIONS -->
+  <section class="slide slide-regions">
+    <div class="folio" data-reveal style="--d:.2s">The Regions</div>
+    <div class="folio-num" data-reveal style="--d:.2s">08 / 10</div>
+    <div class="regions">
+      <div class="region" data-reveal style="--d:.4s">
+        <div class="r-idx">01</div><div class="r-name">Vice City</div>
+        <div class="r-desc">Neon, money and bad decisions. The capital of Leonida.</div>
+        <div class="r-line" style="--d:.9s"></div>
+      </div>
+      <div class="region" data-reveal style="--d:.55s">
+        <div class="r-idx">02</div><div class="r-name">Leonida Keys</div>
+        <div class="r-desc">Island chains, smuggling routes, open water.</div>
+        <div class="r-line" style="--d:1.05s"></div>
+      </div>
+      <div class="region" data-reveal style="--d:.7s">
+        <div class="r-idx">03</div><div class="r-name">Grassrivers</div>
+        <div class="r-desc">Swamps, airboats and things that live below the surface.</div>
+        <div class="r-line" style="--d:1.2s"></div>
+      </div>
+      <div class="region" data-reveal style="--d:.85s">
+        <div class="r-idx">04</div><div class="r-name">Port Gellhorn</div>
+        <div class="r-desc">A working-class port town with a long memory.</div>
+        <div class="r-line" style="--d:1.35s"></div>
+      </div>
+      <div class="region" data-reveal style="--d:1s">
+        <div class="r-idx">05</div><div class="r-name">Ambrosia</div>
+        <div class="r-desc">Sugar fields and small-town secrets.</div>
+        <div class="r-line" style="--d:1.5s"></div>
+      </div>
+      <div class="region" data-reveal style="--d:1.15s">
+        <div class="r-idx">06</div><div class="r-name">Mount Kalaga</div>
+        <div class="r-desc">The highest point in the state. Nothing to see — officially.</div>
+        <div class="r-line" style="--d:1.65s"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 · CRITICAL RECEPTION -->
+  <section class="slide slide-critical light">
+    <div class="folio" data-reveal style="--d:.2s">Critical Reception</div>
+    <div class="folio-num" data-reveal style="--d:.2s">09 / 10</div>
+    <div class="big-num" data-reveal style="--d:.45s"><span data-count="99">0</span><span class="suffix"> / 100</span></div>
+    <p class="crit-cap" data-reveal style="--d:.85s">Metacritic — highest-rated game in the series</p>
+    <div class="line center crit-line" data-reveal style="--d:1.1s"></div>
+  </section>
+
+  <!-- 10 · FINALE -->
+  <section class="slide slide-finale">
+    <div class="folio" data-reveal style="--d:.2s">Finale</div>
+    <div class="folio-num" data-reveal style="--d:.2s">10 / 10</div>
+    <p class="finale-text" data-reveal style="--d:.5s">See you in <em>Leonida</em>.</p>
+    <div class="line center finale-line" data-reveal style="--d:1s"></div>
+    <p class="finale-meta" data-reveal style="--d:1.2s">Grand Theft Auto VI · 26.05.2026 · PS5 / Xbox Series X|S</p>
+    <p class="finale-sub" data-reveal style="--d:1.4s">Leonida / Vice City</p>
+  </section>
+
+</div>
+
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<div class="hint" id="hint">← → &nbsp;to navigate</div>
+
+<div class="hud" id="hud">
+  <div class="hud-left">
+    <button id="autoBtn" title="Autoplay (A)">▶ Autoplay</button>
+    <button id="fsBtn" title="Fullscreen (F)">Fullscreen</button>
+  </div>
+  <div class="hud-count"><span id="curNum">01</span> / 10</div>
+</div>
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="nav-zone left" id="navLeft" aria-label="Previous slide"></div>
+<div class="nav-zone right" id="navRight" aria-label="Next slide"></div>
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+  var curNum = document.getElementById('curNum');
+  var progressFill = document.getElementById('progressFill');
+  var hud = document.getElementById('hud');
+  var hint = document.getElementById('hint');
+  var autoBtn = document.getElementById('autoBtn');
+  var fsBtn = document.getElementById('fsBtn');
+  var autoTimer = null;
+  var AUTO_MS = 6000;
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function animateCount(el){
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    var dur = 1600, start = null;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased);
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function runCounters(slide){
+    var counters = slide.querySelectorAll('[data-count]');
+    for(var i = 0; i < counters.length; i++){
+      counters[i].textContent = '0';
+      (function(el){ setTimeout(function(){ animateCount(el); }, 500); })(counters[i]);
+    }
+  }
+
+  function go(i){
+    slides[cur].classList.remove('active');
+    cur = ((i % total) + total) % total;
+    slides[cur].classList.add('active');
+    curNum.textContent = pad(cur + 1);
+    progressFill.style.width = ((cur + 1) / total * 100) + '%';
+    hud.classList.toggle('dark', slides[cur].classList.contains('light'));
+    runCounters(slides[cur]);
+    hint.classList.add('hide');
+    restartAuto();
+  }
+  function next(){ go(cur + 1); }
+  function prev(){ go(cur - 1); }
+
+  /* keyboard */
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); next(); }
+    else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(e.key === 'Home'){ go(0); }
+    else if(e.key === 'End'){ go(total - 1); }
+    else if(e.key === 'f' || e.key === 'F'){ toggleFs(); }
+    else if(e.key === 'a' || e.key === 'A'){ toggleAuto(); }
+  });
+
+  /* click zones + click-to-advance */
+  document.getElementById('navLeft').addEventListener('click', prev);
+  document.getElementById('navRight').addEventListener('click', next);
+  document.getElementById('deck').addEventListener('click', next);
+
+  /* wheel (debounced) */
+  var wheelLock = false;
+  document.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    setTimeout(function(){ wheelLock = false; }, 1400);
+    if(e.deltaY > 0) next(); else prev();
+  }, {passive:true});
+
+  /* touch swipe */
+  var tx = null, ty = null;
+  document.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)){ if(dx < 0) next(); else prev(); }
+    tx = ty = null;
+  }, {passive:true});
+
+  /* mouse parallax (subtle, cinematic) */
+  var px = 0, py = 0, tx2 = 0, ty2 = 0;
+  document.addEventListener('mousemove', function(e){
+    tx2 = (e.clientX / window.innerWidth - .5) * 2;
+    ty2 = (e.clientY / window.innerHeight - .5) * 2;
+  });
+  (function loop(){
+    px += (tx2 - px) * .045;
+    py += (ty2 - py) * .045;
+    var layers = document.querySelectorAll('.slide.active .parallax');
+    for(var i = 0; i < layers.length; i++){
+      layers[i].style.transform = 'translate(' + (px * -14) + 'px,' + (py * -9) + 'px)';
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  /* autoplay */
+  function restartAuto(){
+    if(autoTimer){ clearInterval(autoTimer); autoTimer = setInterval(next, AUTO_MS); }
+  }
+  function toggleAuto(){
+    if(autoTimer){ clearInterval(autoTimer); autoTimer = null; autoBtn.classList.remove('on'); autoBtn.textContent = '▶ Autoplay'; }
+    else { autoTimer = setInterval(next, AUTO_MS); autoBtn.classList.add('on'); autoBtn.textContent = '❚❚ Autoplay'; }
+  }
+  autoBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleAuto(); });
+
+  /* fullscreen */
+  function toggleFs(){
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }
+  fsBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleFs(); });
+
+  /* init */
+  progressFill.style.width = (1 / total * 100) + '%';
+  runCounters(slides[0]);
+})();
+</script>
+</body>
+</html>
